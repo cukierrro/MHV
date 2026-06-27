@@ -2,7 +2,6 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![miRBase](https://img.shields.io/badge/miRBase-v22.1-blue.svg)](https://mirbase.org)
-[![PRAMĀ Institute](https://img.shields.io/badge/PRAM%C4%80-Institute-purple.svg)](https://prama.institute)
 
 **miRNA Hybrid Viewer v1.0 (MHV)** is a fully client-side, single-file HTML5 application
 for mechanistic microRNA–mRNA interaction analysis. It integrates seed-type classification,
@@ -10,8 +9,6 @@ nearest-neighbor thermodynamics with physiological salt correction, local struct
 accessibility (Zuker-lite), ceRNA sponge modelling, and competitive binding analysis
 into an interactive, browser-based workflow — with no installation or server connection
 required.
-
-Developed at the [Institute for Fundamentals / PRAMĀ](https://prama.institute).
 
 ---
 
@@ -68,7 +65,7 @@ If you use MHV in scientific work, please cite:
 
 > Kukier P, de Norimont M. miRNA Hybrid Viewer v1.0: An Interactive Web Platform
 > for Thermodynamic, Structural and Competitive Analysis of miRNA–mRNA Interactions.
-> PRAMĀ Institute; 2026. Available from: https://github.com/cukierrro/MHV
+> 2026. Available from: https://github.com/cukierrro/MHV
 
 For the 3D visualization module, also cite:
 
@@ -112,5 +109,3 @@ Full terms: https://creativecommons.org/licenses/by/4.0/
 
 - **Piotr Kukier** — conceptualization, tool development, analysis, writing
 - **Martin de Norimont** — methodology, validation, writing review
-
-[PRAMĀ — Institute for Fundamentals](https://prama.institute)
