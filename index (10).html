@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <!--
   miRNA Hybrid Viewer (MHV) v1.0
-  Copyright (c) 2026 Piotr Kukier & Martin de Norimont
+  Copyright (c) 2026 Piotr Kukier and Martin de Norimont
   Licensed under the MIT License.
   See LICENSE and THIRD_PARTY_LICENSES.md for full details.
+  Repository: https://github.com/cukierrro/MHV
 
   Third-party dependencies (loaded from public CDNs):
     - Chart.js 4.4.0           — MIT License  — https://github.com/chartjs/Chart.js
@@ -21,7 +22,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>miRNA Hybrid Viewer v1.0 — PRAMĀ</title>
+<title>miRNA Hybrid Viewer v1.0</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap');
@@ -219,7 +220,7 @@ td.nc{font-family:'Syne',sans-serif;font-weight:600;color:var(--text);font-size:
     <div class="logo-icon">🧬</div>
     <div>
       <h1>miRNA HYBRID <span>VIEWER v1.0</span></h1>
-      <p>PRAMĀ Institute — hsa/mmu/rno/ath · Turner ΔG · salt correction · conservation · cooperative binding · centered/3'comp</p>
+      <p>hsa/mmu/rno/ath · Turner ΔG · salt correction · conservation · cooperative binding · centered/3'comp</p>
     </div>
   </div>
   <div class="badges">
@@ -6492,7 +6493,7 @@ const MIRNA_DB = [
 ];
 
 // ============================================================
-// miRNA HYBRID VIEWER v11 — PRAMĀ Institute
+// miRNA HYBRID VIEWER 
 // ============================================================
 
 // Badge set on DOMContentLoaded
@@ -7654,7 +7655,7 @@ function exportCSV(){
 function exportManuscript(){
   if(!RESULTS.length) return;
   const na=parseFloat(document.getElementById('saltConc').value)||0.15;
-  let txt='# miRNA Target Prediction Report\n# Tool: miRNA Hybrid Viewer v1.0 (PRAMĀ Institute for Fundamentals)\n';
+  let txt='# miRNA Target Prediction Report\n# Tool: miRNA Hybrid Viewer v1.0\n';
   const _dbc = window.MIRNA_DB_COUNTS || {hsa:0,mmu:0,rno:0,ath:0};
   txt+=`# miRBase v22.1: hsa:${_dbc.hsa}, mmu:${_dbc.mmu}, rno:${_dbc.rno}, ath:${_dbc.ath}\n`;
   txt+=`# Method: Seed matching (TargetScan canonical 6/7/8mer + centered + 3'comp)\n`;
@@ -8839,7 +8840,7 @@ async function exportDualPDF() {
         const tRows=[['Parametr','miRNA A','miRNA B','Różnica (B−A)'],['Nazwa',A.name,B.name,'—'],['Seed type',A.hit.seedType,B.hit.seedType,'—'],['ΔG (kcal/mol)',A.hit.dg,B.hit.dg,ddg],['ΔG 1M',A.hit.dg1M??A.hit.dg,B.hit.dg1M??B.hit.dg,((B.hit.dg1M??B.hit.dg)-(A.hit.dg1M??A.hit.dg)).toFixed(2)],['Pary WC',A.hit.wc,B.hit.wc,dwc],['Pary G:U',A.hit.gu,B.hit.gu,B.hit.gu-A.hit.gu],['AU%',A.hit.auPct+'%',B.hit.auPct+'%',dau+'%'],['Pozycja',A.hit.pos+1,B.hit.pos+1,B.hit.pos-A.hit.pos]];
         tRows.forEach((row,ri)=>{pdf.setFillColor(ri===0?20:ri%2===0?17:22,ri===0?40:19,ri===0?30:24);pdf.rect(m,yc-3,W-2*m,5.5,'F');if(ri===0){pdf.setFont('helvetica','bold');pdf.setTextColor(0,212,170);}else{pdf.setFont('helvetica','normal');pdf.setTextColor(...(isLight?[51,65,85]:[200,208,224]));}pdf.setFontSize(7);row.forEach((cell,ci)=>pdf.text(String(cell),m+ci*69,yc+1.5));yc+=5.5;});
         pdf.setFont('helvetica','italic');pdf.setFontSize(6.5);pdf.setTextColor(107,114,128);
-        pdf.text('miRNA Hybrid Viewer v1.0 | PRAMĀ Institute | '+new Date().toISOString().slice(0,10),m,H-4);
+        pdf.text('miRNA Hybrid Viewer v1.0 | '+new Date().toISOString().slice(0,10),m,H-4);
         pdf.save('dual_comparison_'+A.name+'_vs_'+B.name+'.pdf');
     } catch(e){alert('Błąd eksportu PDF: '+e.message);console.error(e);}
 }
@@ -9036,7 +9037,6 @@ function exportJSON() {
     const payload = {
         meta: {
             tool: 'miRNA Hybrid Viewer v1.0',
-            institute: 'PRAMĀ Institute',
             generated: new Date().toISOString(),
             mrnaLength: CURRENT_MRNA.length,
             resultCount: RESULTS.length
@@ -10298,9 +10298,9 @@ function toggleLang() { applyLang(_lang === 'pl' ? 'en' : 'pl'); }
     <div>
       <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.75rem;color:var(--accent);margin-bottom:.55rem;letter-spacing:.05em;">LICENSE</div>
       <p><strong style="color:var(--text);">miRNA Hybrid Viewer v1.0</strong><br>
-      Copyright &copy; 2026 Piotr Kukier &amp; Martin de Norimont<br>
+      Copyright &copy; 2026 Piotr Kukier and Martin de Norimont<br>
       Released under the <strong style="color:var(--text);">MIT License</strong>.<br>
-      Source code: <a href="https://prama.institute" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;">prama.institute</a></p>
+      Source code: <a href="https://github.com/cukierrro/MHV" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;">github.com/cukierrro/MHV</a></p>
       <p style="margin-top:.55rem;">
       miRBase v22.1 sequences redistributed under<br>
       the <a href="https://mirbase.org" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;">miRBase license terms</a>.
@@ -10326,9 +10326,7 @@ function toggleLang() { applyLang(_lang === 'pl' ? 'en' : 'pl'); }
         miRBase v22.1 · 6,169 mature sequences<br>
         hsa · mmu · rno · ath · stu
       </p>
-      <p style="margin-top:.55rem;">
-        <a href="https://prama.institute" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;">PRAMĀ — Institute for Fundamentals</a>
-      </p>
+      
     </div>
 
   </div>
