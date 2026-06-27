@@ -68,7 +68,7 @@ If you use MHV in scientific work, please cite:
 
 > Kukier P, de Norimont M. miRNA Hybrid Viewer v1.0: An Interactive Web Platform
 > for Thermodynamic, Structural and Competitive Analysis of miRNA–mRNA Interactions.
-> PRAMĀ Institute; 2026. Available from: https://prama.institute
+> PRAMĀ Institute; 2026. Available from: https://github.com/cukierrro/MHV
 
 For the 3D visualization module, also cite:
 
@@ -89,10 +89,10 @@ This article (text, tables, figures) is published under the
 **Creative Commons Attribution 4.0 International License (CC-BY 4.0)**.
 Full terms: https://creativecommons.org/licenses/by/4.0/
 
-- See [`LICENSE`](./LICENSE) for the full MIT license text.
+- See [`LICENSE`](https://github.com/cukierrro/MHV/blob/main/LICENSE) for the full MIT license text.
 - Third-party libraries (Chart.js, html2canvas, jsPDF, 3Dmol.js) are licensed
   separately under permissive open-source licenses (MIT / BSD 3-Clause).
-  See [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md) for details.
+  See [`THIRD_PARTY_LICENSES.md`](https://github.com/cukierrro/MHV/blob/main/THIRD_PARTY_LICENSES.md) for details.
 - miRBase v22.1 sequence data is redistributed in accordance with the
   [miRBase license terms](https://mirbase.org).
 
