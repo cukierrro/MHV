@@ -1,0 +1,108 @@
+{
+  "Hejret2023_CLASH": {
+    "auc": {
+      "canonicalOnly": 0.6120395443799699,
+      "withNonCanonical": 0.6261487212551042,
+      "dG": 0.8177133032452182,
+      "threePrimeRun": 0.6733806146572104,
+      "combined": 0.8307565011820331
+    },
+    "coverage": {
+      "pos": 495,
+      "neg": 470,
+      "posC": 132,
+      "negC": 22,
+      "posNC": 26,
+      "negNC": 9,
+      "pos3p": 16,
+      "neg3p": 3
+    },
+    "classes": {
+      "seed-only": {
+        "p": 89,
+        "n": 22
+      },
+      "seed + 3′-supplementary": {
+        "p": 96,
+        "n": 12
+      },
+      "3′-only": {
+        "p": 4,
+        "n": 0
+      },
+      "marginal": {
+        "p": 285,
+        "n": 432
+      },
+      "centered": {
+        "p": 11,
+        "n": 3
+      },
+      "extensive (slicing-like)": {
+        "p": 2,
+        "n": 0
+      },
+      "3′-compensatory": {
+        "p": 2,
+        "n": 1
+      },
+      "compound (partial seed + 3′)": {
+        "p": 6,
+        "n": 0
+      }
+    }
+  },
+  "Klimentova2022_eCLIP": {
+    "auc": {
+      "canonicalOnly": 0.677416944653209,
+      "withNonCanonical": 0.6823899371069182,
+      "dG": 0.7141441310777967,
+      "threePrimeRun": 0.636819921856115,
+      "combined": 0.7300959438137556
+    },
+    "coverage": {
+      "pos": 477,
+      "neg": 477,
+      "posC": 191,
+      "negC": 23,
+      "posNC": 10,
+      "negNC": 3,
+      "pos3p": 13,
+      "neg3p": 2
+    },
+    "classes": {
+      "seed + 3′-supplementary": {
+        "p": 130,
+        "n": 20
+      },
+      "marginal": {
+        "p": 261,
+        "n": 437
+      },
+      "centered": {
+        "p": 5,
+        "n": 2
+      },
+      "seed-only": {
+        "p": 74,
+        "n": 16
+      },
+      "3′-only": {
+        "p": 4,
+        "n": 1
+      },
+      "compound (partial seed + 3′)": {
+        "p": 1,
+        "n": 1
+      },
+      "extensive (slicing-like)": {
+        "p": 1,
+        "n": 0
+      },
+      "3′-compensatory": {
+        "p": 1,
+        "n": 0
+      }
+    }
+  }
+}

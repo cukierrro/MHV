@@ -1,6 +1,6 @@
 {
   "name": "mhv",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "miRNA Hybrid Viewer 2 — thermodynamic, statistical and stoichiometric analysis of miRNA–mRNA interactions",
   "license": "MIT",
   "type": "module",

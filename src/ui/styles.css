@@ -257,3 +257,38 @@ details.acc > div { padding: 0 12px 12px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 5px; border: 2px solid var(--bg); }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+/* ============================================================ architecture */
+.arch-ruler {
+  display: flex; gap: 2px; margin: 10px 0 4px; overflow-x: auto; padding-bottom: 2px;
+}
+.arch-pos {
+  flex: 0 0 22px; text-align: center; font-family: var(--mono);
+  font-size: 10px; line-height: 1.35; border-radius: 3px; padding: 3px 0;
+  border: 1px solid transparent;
+}
+.arch-pos .n { font-size: 8.5px; color: var(--text-faint); display: block; }
+.arch-pos.wc  { background: color-mix(in srgb, var(--ok) 26%, transparent);   color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.arch-pos.gu  { background: color-mix(in srgb, var(--warn) 24%, transparent); color: var(--warn); }
+.arch-pos.mismatch { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.arch-pos.unpaired { background: var(--bg-inset); color: var(--text-faint); }
+.arch-bands { display: flex; gap: 2px; margin-bottom: 12px; overflow-x: auto; }
+.arch-band {
+  font-size: 9.5px; text-align: center; padding: 2px 0; border-radius: 3px;
+  font-weight: 650; letter-spacing: .02em; white-space: nowrap; overflow: hidden;
+}
+.arch-band.seed   { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+.arch-band.central{ background: color-mix(in srgb, var(--bad) 16%, transparent);    color: var(--bad); }
+.arch-band.supplementary { background: color-mix(in srgb, var(--info) 20%, transparent); color: var(--info); }
+.arch-band.tail   { background: color-mix(in srgb, var(--seed-nc) 22%, transparent); color: var(--text-dim); }
+.arch-band.anchor { background: var(--bg-inset); color: var(--text-faint); }
+.arch-class {
+  display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px;
+  font-weight: 650; background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent); margin-bottom: 6px;
+}
+.arch-3p { display: flex; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+.arch-meter { flex: 1 1 220px; height: 8px; background: var(--bg-inset); border-radius: 4px; position: relative; overflow: visible; }
+.arch-meter > i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.arch-meter .tick { position: absolute; top: -4px; width: 1px; height: 16px; background: var(--line-strong); }
+.arch-meter .tick span { position: absolute; top: -14px; left: -12px; font-size: 8.5px; color: var(--text-faint); white-space: nowrap; }

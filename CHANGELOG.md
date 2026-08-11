@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.1.0
+
+### Added — pairing architecture
+
+- **Non-canonical site discovery actually works.** v1 advertised centered and
+  3'-compensatory detection and v2 inherited the classifier, but both were
+  unreachable code: discovery searched only for the seed motif, so a site defined
+  by the *absence* of a canonical seed could never be found. Measured on the CLASH
+  positives, `centered` was returned zero times. Discovery now scans every anchor
+  position when enabled, and adds nucleation-bulge sites (Chi 2012).
+- **Region decomposition** computed from the recovered duplex: A1 anchor, seed
+  (2-8), central (9-12), 3' supplementary (13-16), 3' tail (17+), each with pair
+  counts, longest run and its share of the binding energy.
+- **The contiguous 3' run** over positions 11-23, with the affinity tiers measured
+  by Hall & Bartel (NAR 2025): < 10 nt not functional, 10-12 nt ~ 6mer, >= 13 nt
+  ~ 7mer-m8. v1's 3' thresholds predated these measurements.
+- **Central pairing is flagged, not rewarded.** Any nearest-neighbour model
+  rewards pairing at positions 9-12; AGO2's central cleft cannot accommodate it,
+  so it is destabilising in a loaded RISC (Nat Commun 2025). MHV now states that
+  the reported dG is an overestimate for such sites.
+- **5' and 3' engagement treated as mutually exclusive** conformational states
+  rather than additive contributions (Nat Commun 2025), so compound architectures
+  are named rather than summed.
+- **Region filters in the UI**: minimum seed pairs, minimum contiguous 3' run,
+  maximum central pairs.
+- **Benchmark B6.** Architecture adds real signal: the 3' run alone reaches AUC
+  0.673 / 0.637, and dG + architecture reaches 0.831 / 0.730 - the best scorer in
+  the suite. 3'-driven sites are rare (3.2% of positives vs 0.6% of negatives),
+  matching the ~1-1.5% frequency Hall & Bartel report.
+- Rarity and slow-association caveats (10-100x slower than seed-matched sites)
+  are attached to every 3'-driven call in the UI.
+
 ## 2.0.0
 
 Complete rewrite. TypeScript + Vite, building to a single self-contained

@@ -48,7 +48,7 @@ const DATASETS = [
 
 const SEED_SCORE: Record<SeedType, number> = {
   '8mer': 4, '7mer-m8': 3, '7mer-A1': 2, '6mer': 1,
-  'offset-6mer': 0.5, centered: 0.5, '3-compensatory': 0.5, none: 0,
+  'offset-6mer': 0.5, centered: 0.5, 'nucleation-bulge': 0.5, '3-compensatory': 0.5, none: 0,
 }
 
 interface Row { gene: string; mir: string; mirName: string; fam: string; label: number }

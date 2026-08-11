@@ -111,6 +111,37 @@ the statistics.
 **ΔG<sub>open</sub> accessibility.** Off by default because it costs a local fold
 per site. Turn it on for a final table, not for a first pass.
 
+### Pairing architecture and the 3′ region
+
+This is where MHV differs most from tools that score the seed and stop.
+
+Turn on **Discover non-canonical sites** to scan every position rather than only
+seed matches. It finds centered sites, nucleation bulges and 3′-driven sites,
+and it is slower because it cannot use a substring search.
+
+Three region filters let you ask architecture-specific questions:
+
+- **Minimum seed pairs (2–8)** — set to 6 for canonical-only, 0 for anything.
+- **Minimum contiguous 3′ run (11–23)** — the 2025 measurement. Below 10 nt a
+  3′-only site is not functional; 10–12 nt binds like a 6mer; ≥ 13 nt like a
+  7mer-m8 (Hall & Bartel, *NAR* 2025).
+- **Maximum central pairs (9–12)** — central pairing is *destabilising* in a
+  loaded RISC. Any free-energy model rewards it; AGO2's central cleft does not
+  accommodate it. Cap this at 2 to exclude sites whose ΔG is flattered by
+  pairing that cannot happen in vivo.
+
+The **Pairing architecture** panel under each site shows the per-position pairing
+state, the region bands, where the 3′ run sits against the 10 nt and 13 nt
+thresholds, and how much of the ΔG each region contributes. The architecture
+class — seed-only, seed + 3′-supplementary, compound, 3′-only, centered,
+nucleation-bulge or slicing-like — comes with a one-line rationale.
+
+**Read the caveats it attaches.** A 3′-driven site gets a warning that these
+sites are rare (~1% of conserved sites) and associate 10–100× more slowly than
+seed-matched sites. A site with central pairing gets a warning that the reported
+ΔG is an overestimate. Those are not disclaimers; they change what the number
+means.
+
 **Salt.** Leave at 1.00 M — the Turner standard state — unless you have a
 specific reason. The 0.15 M option applies a DNA-fitted correction to RNA and is
 reported in its own column so it can never be mistaken for the primary number.

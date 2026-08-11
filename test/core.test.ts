@@ -8,6 +8,8 @@ import { makeRng, benjaminiHochberg, summariseNull, auc, wilsonCI } from '../src
 import { analyseSponge, copiesRequired, DENZLER_THRESHOLDS } from '../src/core/cerna'
 import { fold, accessibility } from '../src/core/fold'
 import { scanOne, countSites } from '../src/core/scan'
+import { findAllAnchors } from '../src/core/noncanonical'
+import { analyseArchitecture, passesRegionFilter, threePrimeTier } from '../src/core/architecture'
 import { allMiRNAs, organismCounts, findMiRNA } from '../src/data/mirbase'
 import { buildDuplex, toPDB, radialDistance, RISE, C1_SEPARATION } from '../src/core/structure3d'
 import { duplexMFE, revComp } from '../src/core/thermo'
@@ -285,5 +287,120 @@ describe('codon utilities', () => {
     const rare = 'AUG' + 'UUA'.repeat(20) + 'UGA'
     expect(cai(optimal)).toBeGreaterThan(cai(rare))
     expect(cai(optimal)).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('non-canonical discovery', () => {
+  it('finds centered sites that the seed search cannot reach', () => {
+    // 12 contiguous complementary bases to miRNA positions 4-15, no seed match
+    const mir = 'UAGCAGCACAUAAUGGUUUGUG'
+    const core = mir.slice(3, 15)
+    const comp: Record<string, string> = { A: 'U', U: 'A', G: 'C', C: 'G' }
+    const site = [...core].reverse().map((c) => comp[c]).join('')
+    const target = 'CCCCCCCCCC' + site + 'AAAAAAAAAA'
+    expect(findSeedAnchors(mir, target)).toHaveLength(0)
+    const hits = findAllAnchors(mir, target, { nonCanonical: true })
+    expect(hits.some((h) => h.discovery === 'centered')).toBe(true)
+  })
+
+  it('does not invent non-canonical sites in unrelated sequence', () => {
+    const hits = findAllAnchors('UAGCAGCACAUAAUGGUUUGUG', 'A'.repeat(80), { nonCanonical: true })
+    expect(hits).toHaveLength(0)
+  })
+
+  it('canonical discovery is unchanged when nonCanonical is off', () => {
+    const mir = 'UGAGGUAGUAGGUUGUAUAGUU'
+    const t = 'GGGGCUACCUCAGGGG'
+    const a = findSeedAnchors(mir, t)
+    const b = findAllAnchors(mir, t, { nonCanonical: false }).map((h) => h.anchor)
+    expect(b).toEqual(a)
+  })
+})
+
+describe('pairing architecture', () => {
+  const mir = 'UAGCAGCACAUAAUGGUUUGUG'
+
+  it('assigns every miRNA position to exactly one region', () => {
+    const t = revComp(mir)
+    const a = analyseArchitecture(mir, t, duplexMFE(mir, t))
+    const covered = a.regions.reduce((s, r) => s + r.length, 0)
+    expect(covered).toBe(mir.length)
+  })
+
+  it('region energies plus helix terms reconstruct the reported dG', () => {
+    const t = revComp(mir)
+    const d = duplexMFE(mir, t)
+    const a = analyseArchitecture(mir, t, d)
+    const sum = a.regions.reduce((s, r) => s + r.dG, 0) + a.helixTerms
+    expect(Math.abs(sum - d.dG)).toBeLessThan(0.02)
+  })
+
+  it('calls a fully complementary duplex slicing-like', () => {
+    const t = revComp(mir)
+    const a = analyseArchitecture(mir, t, duplexMFE(mir, t))
+    expect(a.class).toBe('extensive (slicing-like)')
+    expect(a.centralBlocked).toBe(true)
+  })
+
+  it('calls a seed-only site seed-only', () => {
+    const comp: Record<string, string> = { A: 'U', U: 'A', G: 'C', C: 'G' }
+    const seedSite = [...mir.slice(1, 8)].reverse().map((c) => comp[c]).join('')
+    const t = 'CCCCCCCC' + seedSite + 'ACCCCCCCC'
+    const a = analyseArchitecture(mir, t, duplexMFE(mir, t))
+    expect(['seed-only', 'seed + 3′-supplementary']).toContain(a.class)
+  })
+
+  it('region filters reject and accept as specified', () => {
+    const t = revComp(mir)
+    const a = analyseArchitecture(mir, t, duplexMFE(mir, t))
+    expect(passesRegionFilter(a, { minSeedWC: 6 })).toBe(true)
+    expect(passesRegionFilter(a, { maxCentralWC: 0 })).toBe(false)
+  })
+})
+
+describe('3′ architecture thresholds (Hall & Bartel, NAR 2025)', () => {
+  const mir = 'UAGCAGCACAUAAUGGUUUGUG'
+  const comp: Record<string, string> = { A: 'U', U: 'A', G: 'C', C: 'G' }
+  /** target carrying a contiguous run complementary to miRNA positions from..to */
+  const runSite = (from: number, to: number) => {
+    const block = mir.slice(from - 1, to)
+    return 'AAAAAAAAAAAA' + [...block].reverse().map((c) => comp[c]).join('') + 'AAAAAAAAAAAA'
+  }
+
+  it('a 13 nt 3′ run with no seed is called 3′-only', () => {
+    const t = runSite(11, 23)
+    const a = analyseArchitecture(mir, t, duplexMFE(mir, t))
+    expect(a.threePrimeRun).toBeGreaterThanOrEqual(10)
+    expect(a.threePrimeTier).not.toBe('none')
+    expect(['3′-only', 'compound (partial seed + 3′)']).toContain(a.class)
+  })
+
+  it('a short 3′ run stays below the measured threshold', () => {
+    const t = runSite(14, 20)
+    const a = analyseArchitecture(mir, t, duplexMFE(mir, t))
+    expect(a.threePrimeRun).toBeLessThan(10)
+    expect(a.threePrimeTier).toBe('none')
+  })
+
+  it('tier boundaries follow the published affinities', () => {
+    expect(threePrimeTier(9)).toBe('none')
+    expect(threePrimeTier(10)).toBe('detectable')
+    expect(threePrimeTier(12)).toBe('detectable')
+    expect(threePrimeTier(13)).toBe('strong')
+  })
+
+  it('warns that central pairing is destabilising in AGO', () => {
+    const t = revComp(mir)
+    const a = analyseArchitecture(mir, t, duplexMFE(mir, t))
+    expect(a.centralBlocked).toBe(true)
+    expect(a.caveats.join(' ')).toContain('destabilising')
+  })
+
+  it('attaches the rarity and kinetics caveat to 3′-driven sites', () => {
+    const t = runSite(11, 23)
+    const a = analyseArchitecture(mir, t, duplexMFE(mir, t))
+    if (a.class === '3′-only' || a.class === 'compound (partial seed + 3′)') {
+      expect(a.caveats.join(' ')).toMatch(/10-100x more slowly/)
+    }
   })
 })
