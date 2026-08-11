@@ -3,6 +3,8 @@
 **One HTML file. Open it, and it works — offline, with no server, no CDN and no install.**
 Thermodynamic, statistical and stoichiometric analysis of miRNA–mRNA interactions.
 
+### ▶ [Run it in your browser](https://cukierrro.github.io/MHV/) · [User guide](docs/USAGE.md) · [Methods reference](docs/METHODS.md) · [Benchmark](bench/results/REPORT.md)
+
 [![tests](https://github.com/cukierrro/MHV/actions/workflows/ci.yml/badge.svg)](https://github.com/cukierrro/MHV/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![miRBase](https://img.shields.io/badge/miRBase-v22.1-blue.svg)](https://mirbase.org)
@@ -76,8 +78,12 @@ including the RNG seed, ready to paste into a manuscript.
 
 ## Quick start
 
-Download `dist/index.html` from the [latest release](../../releases) and open it.
-That is the whole procedure.
+Three equivalent ways in:
+
+1. **[Run it online](https://cukierrro.github.io/MHV/)** — same file, served from GitHub Pages.
+2. **Download `dist/index.html`** and open it. That is the whole procedure: no
+   install, no server, no network. Works from a USB stick.
+3. **Build from source** — see below.
 
 To build from source:
 
@@ -147,15 +153,45 @@ thermodynamic and accessibility models, in the text it generates for you.
 
 ---
 
-## Architecture
+## Repository map
 
 ```
-src/core/     params · thermo · seed · fold · shuffle · codon · stats · cerna · scan · runner · structure3d
-src/ui/       styles · charts · viewer3d
-src/data/     mirbase (generated, 5,826 mature sequences)
-src/workers/  scan.worker
-test/         52 unit tests
-bench/        benchmark + ViennaRNA reference + report generator
+dist/index.html          the tool — one self-contained file, this is the deliverable
+index.html               dev entry point (Vite)
+
+src/core/
+  params.ts              Turner 2004 nearest-neighbour tables + loop parameters
+  thermo.ts              intermolecular duplex MFE (dynamic program)
+  seed.ts                seed classification, single-anchor coordinates
+  fold.ts                Zuker fold -> dG_open accessibility
+  shuffle.ts             mono / dinucleotide / synonymous null models
+  codon.ts               genetic code, human codon usage, CAI
+  stats.ts               empirical p, Benjamini-Hochberg, AUC, seeded PRNG
+  cerna.ts               sponge stoichiometry vs Denzler 2016 thresholds
+  scan.ts                site scanning, seed-family collapsing
+  runner.ts              worker + main-thread fallback
+  structure3d.ts         idealised A-RNA builder, PDB export
+src/ui/
+  styles.css             design tokens, light and dark
+  charts.ts              null histogram, site track, titration curve
+  viewer3d.ts            dependency-free canvas molecular viewer
+src/data/mirbase.ts      generated: 5,826 mature sequences
+src/workers/             null-model scan worker
+src/main.ts              application
+
+test/                    52 unit tests (thermo, core)
+bench/
+  benchmark.ts           stage 1: pairs, v1 regression, calibration, power
+  mhv1.ts                v1 energy function, verbatim from the released file
+  vienna.py              stage 2: ViennaRNA reference (optional, not a dependency)
+  report.py              stage 3: statistics, figures, REPORT.md
+  results/               benchmark report and figures
+
+docs/USAGE.md            user guide
+docs/METHODS.md          full methods specification and limits
+legacy/                  MHV v1 as released, kept for provenance
+.github/workflows/       ci.yml (typecheck, test, build, no-external-refs check)
+                         pages.yml (build and deploy to GitHub Pages)
 ```
 
 Two invariants are enforced by construction rather than by care, because v1 shows
