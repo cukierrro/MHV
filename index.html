@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MHV 2 — miRNA Hybrid Viewer</title>
+<meta name="description" content="Thermodynamic, statistical and stoichiometric analysis of miRNA-mRNA interactions. Runs entirely in the browser, offline.">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">M</span>
+      <span>miRNA Hybrid Viewer</span>
+      <span class="v" id="versionLabel">v2.0.0</span>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill info" id="dbBadge">miRBase 22.1</span>
+    <button class="ghost sm" id="themeBtn" title="Toggle theme">Theme</button>
+    <button class="ghost sm" id="aboutBtn">About</button>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
