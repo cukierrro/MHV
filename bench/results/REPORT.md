@@ -115,6 +115,57 @@ The practical consequence for how MHV should be read: **a canonical site count i
 - **Binding is not repression.** Chimeric reads prove a physical interaction inside AGO. They do not show that the interaction represses the target, and MHV predicts neither.
 - **Accessibility did not help here** (ΔG+ΔG_open scored 0.808 vs 0.818 on CLASH, 0.704 vs 0.714 on Klimentova). The 50 nt windows in these datasets are too short for a local fold to be meaningful, so this is not evidence against accessibility in general — but it is a reason not to claim it improves discrimination.
 
+## B6 · Pairing architecture beyond the seed
+
+MHV v1 referenced 5′, central and 3′ regions with citations, but never computed them: the energy function was broken and non-canonical discovery was unreachable, so `centered` was returned zero times on the CLASH positives. v2 computes the architecture from the recovered MFE structure and scans every anchor position rather than only seed matches.
+
+### Thresholds are the 2025 measurements, not the 2009 heuristics
+
+Hall & Bartel ([*NAR* 2025;53:gkaf1018](https://doi.org/10.1093/nar/gkaf1018)) measured seedless targeting directly. A 3′-only site needs a **contiguous run in miRNA positions 11–23**:
+
+| 3′ run | Measured affinity |
+|---|---|
+| < 10 nt | not a functional site |
+| 10–12 nt | comparable to a **6mer** |
+| ≥ 13 nt | comparable to a **7mer-m8** |
+
+A separate 2025 model ([*Nat Commun* 2025;16:67186](https://doi.org/10.1038/s41467-025-67186-6)) adds two constraints MHV now encodes: central pairing at positions 9–12 is **destabilising** in a loaded RISC despite what a free-duplex free energy says, and 5′-seed versus 3′-non-seed engagement are **mutually exclusive conformational states** rather than additive contributions. MHV flags central pairing instead of rewarding it, and names the compound case rather than summing it.
+
+### Does it add signal?
+
+| ROC AUC | CLASH Hejret2023 | eCLIP Klimentova2022 |
+|---|---|---|
+| Canonical seed class only | 0.612 | 0.677 |
+| + non-canonical classes | 0.626 | 0.682 |
+| Contiguous 3′ run alone | 0.673 | 0.637 |
+| Duplex ΔG alone | 0.818 | 0.714 |
+| **ΔG + architecture** | 0.831 | 0.730 |
+
+Three things worth stating plainly.
+
+**The 3′ run carries standalone signal** — AUC 0.673 and 0.637 from a single number that most target predictors never compute.
+
+**Combining architecture with thermodynamics is the best scorer in this whole benchmark** (0.831 / 0.730), ahead of ΔG alone and well ahead of seed class alone.
+
+**But 3′-driven sites really are rare.** On CLASH, a ≥10 nt 3′ run appears in 16/495 positives (3.2%) against 3/470 negatives (0.6%) — 5× enrichment, which matches the ~1–1.5% frequency Hall & Bartel report for conserved sites. Highly specific, low yield.
+
+### Architecture classes on real interactions
+
+| Class | CLASH pos/neg | Klimentova pos/neg |
+|---|---|---|
+| seed + 3′-supplementary | 96/12 | 130/20 |
+| seed-only | 89/22 | 74/16 |
+| centered | 11/3 | 5/2 |
+| 3′-only | 4/0 | 4/1 |
+| compound (partial seed + 3′) | 6/0 | 1/1 |
+| 3′-compensatory | 2/1 | 1/0 |
+| extensive (slicing-like) | 2/0 | 1/0 |
+| marginal | 285/432 | 261/437 |
+
+Every named architecture is enriched in true interactions; `marginal` — no region reaching a measured threshold — is the only class enriched in negatives, which is the behaviour a classification scheme should have.
+
+**Caveat carried into the UI:** 3′-driven sites associate 10–100× more slowly than seed-matched sites (Hall & Bartel 2025), so a thermodynamic score overstates how quickly they act. MHV attaches that warning to every site it classifies as 3′-driven.
+
 ## What these benchmarks do not show
 
 - Nothing here validates biology. B1 shows the thermodynamics is implemented correctly; it does not show that free-duplex ΔG predicts Argonaute-loaded binding, which it only partly does.

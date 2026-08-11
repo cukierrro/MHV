@@ -6,6 +6,8 @@
 
 import { duplexMFE, toRNA, saltAdjustDG, renderAlignment, type DuplexResult } from './thermo'
 import { classifySite, findSeedAnchors, seedMotif, SEED_RANK, type SeedType } from './seed'
+import { findAllAnchors } from './noncanonical'
+import { analyseArchitecture, passesRegionFilter, type Architecture, type RegionFilter } from './architecture'
 import { accessibility } from './fold'
 import { generateNull, type NullModel, type RecodeOptions } from './shuffle'
 import { summariseNull, benjaminiHochberg, type NullSummary } from './stats'
@@ -23,6 +25,14 @@ export interface ScanOptions {
   duplexPadding?: number
   /** cooperativity bonus for sites spaced within this range (Grimson 2007: 8-40 nt) */
   cooperativity?: { minGap: number; maxGap: number; bonus: number } | null
+  /**
+   * Also discover non-canonical sites (centered, nucleation-bulge,
+   * 3'-compensatory). Costs O(target x miRNA) instead of a substring search, so
+   * it is off by default. When on, the null model must use the same setting.
+   */
+  nonCanonical?: boolean
+  /** region-aware filtering on the recovered pairing architecture */
+  regionFilter?: RegionFilter | null
 }
 
 export const DEFAULT_SCAN: Required<Omit<ScanOptions, 'cooperativity' | 'minSeed'>> & {
@@ -36,6 +46,8 @@ export const DEFAULT_SCAN: Required<Omit<ScanOptions, 'cooperativity' | 'minSeed
   sodiumMolar: 1.0,
   duplexPadding: 8,
   cooperativity: { minGap: 8, maxGap: 40, bonus: -0.6 },
+  nonCanonical: false,
+  regionFilter: null,
 }
 
 export interface Site {
@@ -61,6 +73,7 @@ export interface Site {
   alignment: { mirna: string; bonds: string; target: string }
   auContent: number
   duplex: DuplexResult
+  architecture: Architecture
 }
 
 export function scanOne(
@@ -70,12 +83,21 @@ export function scanOne(
   const o = { ...DEFAULT_SCAN, ...options }
   const mir = toRNA(mirnaSeq)
   const tgt = toRNA(target)
-  const anchors = findSeedAnchors(mir, tgt)
   const allowed = new Set(o.minSeed)
+  if (o.nonCanonical) {
+    for (const t of ['centered', 'nucleation-bulge', '3-compensatory'] as SeedType[]) allowed.add(t)
+  }
+  const hits = o.nonCanonical
+    ? findAllAnchors(mir, tgt, { allowGUInSeed: o.allowGUInSeed, nonCanonical: true })
+    : findSeedAnchors(mir, tgt).map((a1) => ({
+        anchor: a1,
+        call: classifySite(mir, tgt, a1, { allowGUInSeed: o.allowGUInSeed }),
+      }))
   const sites: Site[] = []
 
-  for (const a1 of anchors) {
-    const call = classifySite(mir, tgt, a1, { allowGUInSeed: o.allowGUInSeed })
+  for (const hit of hits) {
+    const a1 = hit.anchor
+    const call = hit.call
     if (!allowed.has(call.type)) continue
 
     const lo = Math.max(0, a1 - mir.length - o.duplexPadding)
@@ -83,6 +105,9 @@ export function scanOne(
     const window = tgt.slice(lo, hi)
     const duplex = duplexMFE(mir, window)
     if (duplex.empty) continue
+
+    const architecture = analyseArchitecture(mir, window, duplex)
+    if (o.regionFilter && !passesRegionFilter(architecture, o.regionFilter)) continue
 
     const gc = countGC(mir) / mir.length
     const dGSalt = saltAdjustDG(duplex.dG, duplex.dH, gc, o.sodiumMolar)
@@ -114,6 +139,7 @@ export function scanOne(
       alignment: renderAlignment(mir, window, duplex),
       auContent: auRichness(tgt, siteStart, siteEnd),
       duplex,
+      architecture,
     })
   }
 
@@ -232,10 +258,12 @@ export function countSites(
     const mir = toRNA(m.seq)
     if (mir.length < 8) continue
     let c = 0
-    for (const a1 of findSeedAnchors(mir, tgt)) {
-      const call = classifySite(mir, tgt, a1, { allowGUInSeed: opts.allowGUInSeed })
-      if (countTypes.has(call.type)) c++
-    }
+    const hits = opts.nonCanonical
+      ? findAllAnchors(mir, tgt, { allowGUInSeed: opts.allowGUInSeed, nonCanonical: true })
+      : findSeedAnchors(mir, tgt).map((a1) => ({
+          call: classifySite(mir, tgt, a1, { allowGUInSeed: opts.allowGUInSeed }),
+        }))
+    for (const h of hits) if (countTypes.has(h.call.type)) c++
     if (c) { perMirna.set(m.name, c); total += c }
   }
   return { total, perMirna }

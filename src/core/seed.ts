@@ -14,14 +14,14 @@ import { toRNA } from './thermo'
 
 export type SeedType =
   | '8mer' | '7mer-m8' | '7mer-A1' | '6mer' | 'offset-6mer'
-  | 'centered' | '3-compensatory' | 'none'
+  | 'centered' | 'nucleation-bulge' | '3-compensatory' | 'none'
 
 export const CANONICAL: SeedType[] = ['8mer', '7mer-m8', '7mer-A1', '6mer']
 
 /** Ranking used for sorting and for the default confidence tiers. */
 export const SEED_RANK: Record<SeedType, number> = {
   '8mer': 6, '7mer-m8': 5, '7mer-A1': 4, '6mer': 3,
-  'offset-6mer': 2, 'centered': 2, '3-compensatory': 2, none: 0,
+  'offset-6mer': 2, centered: 2, 'nucleation-bulge': 2, '3-compensatory': 2, none: 0,
 }
 
 export interface SeedCall {

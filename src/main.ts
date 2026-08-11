@@ -10,9 +10,10 @@ import { Viewer3D } from './ui/viewer3d'
 import { drawNullHistogram, drawSiteTrack, drawCurve } from './ui/charts'
 import { runNullModel, type NullOutcome } from './core/runner'
 import type { SeedType } from './core/seed'
+import { REGIONS, THREE_PRIME_SPAN, THREE_PRIME_TIERS, type Architecture } from './core/architecture'
 import ScanWorker from './workers/scan.worker?worker&inline'
 
-const VERSION = '2.0.0'
+const VERSION = '2.1.0'
 const PARAM_SET = 'Turner 2004 (Xia 1998 WC; NNDB GU tables)'
 
 /* ============================================================ state */
@@ -31,6 +32,8 @@ interface AppState {
   sodium: number
   cooperativity: boolean
   collapseFamilies: boolean
+  nonCanonical: boolean
+  regionFilter: { minSeedWC: number; minThreePrimeRun: number; maxCentralWC: number }
   nullModel: 'mono' | 'dinuc' | 'synonymous'
   replicates: number
   rngSeed: number
@@ -77,6 +80,8 @@ const S: AppState = {
   sodium: 1.0,
   cooperativity: true,
   collapseFamilies: true,
+  nonCanonical: false,
+  regionFilter: { minSeedWC: 0, minThreePrimeRun: 0, maxCentralWC: 30 },
   nullModel: 'dinuc',
   replicates: 200,
   rngSeed: 20260811,
@@ -150,6 +155,15 @@ function scanOptions(): ScanOptions {
     computeAccessibility: S.accessibility,
     sodiumMolar: S.sodium,
     cooperativity: S.cooperativity ? { minGap: 8, maxGap: 40, bonus: -0.6 } : null,
+    nonCanonical: S.nonCanonical,
+    regionFilter: (S.regionFilter.minSeedWC > 0 || S.regionFilter.minThreePrimeRun > 0
+      || S.regionFilter.maxCentralWC < 30)
+      ? {
+          minSeedWC: S.regionFilter.minSeedWC || undefined,
+          minThreePrimeRun: S.regionFilter.minThreePrimeRun || undefined,
+          maxCentralWC: S.regionFilter.maxCentralWC < 30 ? S.regionFilter.maxCentralWC : undefined,
+        }
+      : null,
   }
 }
 
@@ -251,6 +265,40 @@ function renderSidebar(): void {
     </div>
 
     <div class="card">
+      <h2>Pairing architecture</h2>
+      <p class="sub">Most tools score the seed and stop. Benchmarked against
+      AGO chimeric reads, only 21&ndash;39% of real interactions have one.</p>
+      <label class="check"><input type="checkbox" id="nonCanon" ${S.nonCanonical ? 'checked' : ''}>
+        <span class="lbl">Discover non-canonical sites
+        <span class="faint">centered, nucleation-bulge, 3&prime;-driven &mdash; scans every position, slower</span></span></label>
+      <div class="group" style="margin-top:12px">
+        <label>Minimum seed pairs (2&ndash;8)</label>
+        <input type="range" id="rfSeed" min="0" max="7" step="1" value="${S.regionFilter.minSeedWC}">
+        <div class="hint">${S.regionFilter.minSeedWC === 0 ? 'no requirement' : `at least ${S.regionFilter.minSeedWC}/7`}</div>
+      </div>
+      <div class="group">
+        <label>Minimum contiguous 3&prime; run (${THREE_PRIME_SPAN.from}&ndash;${THREE_PRIME_SPAN.to})</label>
+        <input type="range" id="rf3p" min="0" max="16" step="1" value="${S.regionFilter.minThreePrimeRun}">
+        <div class="hint">${S.regionFilter.minThreePrimeRun === 0
+          ? 'no requirement'
+          : `at least ${S.regionFilter.minThreePrimeRun} nt &mdash; ${
+              S.regionFilter.minThreePrimeRun >= THREE_PRIME_TIERS.strong
+                ? '7mer-m8-equivalent affinity'
+                : S.regionFilter.minThreePrimeRun >= THREE_PRIME_TIERS.detectable
+                  ? '6mer-equivalent affinity'
+                  : 'below the 10 nt functional threshold'} (Hall &amp; Bartel 2025)`}</div>
+      </div>
+      <div class="group">
+        <label>Maximum central pairs (9&ndash;12)</label>
+        <input type="range" id="rfCentral" min="0" max="4" step="1"
+          value="${Math.min(4, S.regionFilter.maxCentralWC)}">
+        <div class="hint">${S.regionFilter.maxCentralWC >= 4
+          ? 'no requirement'
+          : `at most ${S.regionFilter.maxCentralWC} &mdash; central pairing is destabilising in loaded RISC`}</div>
+      </div>
+    </div>
+
+    <div class="card">
       <h2>Null model</h2>
       <p class="sub">A site count means nothing without one.</p>
       <div class="group">
@@ -348,6 +396,14 @@ function bindSidebar(): void {
   $<HTMLSelectElement>('#sodium').onchange = (e) => { S.sodium = parseFloat((e.target as HTMLSelectElement).value) }
   $<HTMLSelectElement>('#nullModel').onchange = (e) => {
     S.nullModel = (e.target as HTMLSelectElement).value as AppState['nullModel']; renderSidebar()
+  }
+  $<HTMLInputElement>('#nonCanon').onchange = (e) => { S.nonCanonical = (e.target as HTMLInputElement).checked; renderSidebar() }
+  $<HTMLInputElement>('#rfSeed').oninput = (e) => { S.regionFilter.minSeedWC = +(e.target as HTMLInputElement).value; renderSidebar() }
+  $<HTMLInputElement>('#rf3p').oninput = (e) => { S.regionFilter.minThreePrimeRun = +(e.target as HTMLInputElement).value; renderSidebar() }
+  $<HTMLInputElement>('#rfCentral').oninput = (e) => {
+    const v = +(e.target as HTMLInputElement).value
+    S.regionFilter.maxCentralWC = v >= 4 ? 30 : v
+    renderSidebar()
   }
   $<HTMLInputElement>('#collapseFam').onchange = (e) => { S.collapseFamilies = (e.target as HTMLInputElement).checked; renderSidebar() }
   $<HTMLInputElement>('#replicates').onchange = (e) => { S.replicates = Math.max(20, +(e.target as HTMLInputElement).value) }
@@ -505,6 +561,11 @@ function sitesTab(): string {
   <div class="card">
     <h2>Duplex — ${esc(S.sites[S.selectedSite]?.mirna ?? '')}</h2>
     ${alignmentBlock(S.sites[S.selectedSite])}
+  </div>
+
+  <div class="card">
+    <h2>Pairing architecture</h2>
+    ${architectureBlock(S.sites[S.selectedSite])}
   </div>`
 }
 
@@ -534,6 +595,71 @@ target 5'  ${[...a.target].reverse().join('')}  3'</pre>
     <div class="hint">Seed motif in target: <span class="mono">${esc(site.seedMotif)}</span>
     &middot; seed WC pairs ${site.seedWC}/7 &middot; &Delta;H ${site.dH.toFixed(1)} kcal/mol
     &middot; site ${site.from}&ndash;${site.to}</div>`
+}
+
+function architectureBlock(site: Site | undefined): string {
+  if (!site) return '<p class="faint">Select a site.</p>'
+  const a: Architecture = site.architecture
+  const n = a.positions.length
+  const cells = a.positions.map((p) => `
+    <div class="arch-pos ${p.state === 'wc' ? 'wc' : p.state === 'gu' ? 'gu'
+      : p.state === 'mismatch' ? 'mismatch' : 'unpaired'}"
+      title="miRNA ${p.pos} ${p.base} — ${p.state}${p.target >= 0 ? ` vs target ${p.targetBase}` : ''}">
+      <span class="n">${p.pos}</span>${p.base}</div>`).join('')
+
+  const bands = REGIONS.filter((r) => r.from <= n).map((r) => {
+    const to = Math.min(r.to, n)
+    const w = (to - r.from + 1) * 24
+    return `<div class="arch-band ${r.key}" style="flex:0 0 ${w - 2}px" title="${esc(r.note)}">${
+      r.label}</div>`
+  }).join('')
+
+  const pct = Math.min(100, (a.threePrimeRun / 16) * 100)
+  const tierLabel = a.threePrimeTier === 'strong' ? '≈ 7mer-m8 affinity'
+    : a.threePrimeTier === 'detectable' ? '≈ 6mer affinity'
+    : 'below the 10 nt functional threshold'
+
+  return `
+    <div class="arch-class">${esc(a.class)}</div>
+    <div class="hint" style="margin-bottom:10px">${esc(a.rationale)}.</div>
+    <div class="arch-ruler">${cells}</div>
+    <div class="arch-bands">${bands}</div>
+
+    <div class="arch-3p">
+      <span class="small dim nowrap">3&prime; run (${THREE_PRIME_SPAN.from}&ndash;${THREE_PRIME_SPAN.to}):
+        <strong class="mono">${a.threePrimeRun} nt</strong></span>
+      <div class="arch-meter"><i style="width:${pct}%"></i>
+        <span class="tick" style="left:${(THREE_PRIME_TIERS.detectable / 16) * 100}%"><span>10 nt</span></span>
+        <span class="tick" style="left:${(THREE_PRIME_TIERS.strong / 16) * 100}%"><span>13 nt</span></span>
+      </div>
+      <span class="small ${a.threePrimeTier === 'none' ? 'faint' : 'dim'} nowrap">${tierLabel}</span>
+    </div>
+
+    <div class="table-wrap" style="max-height:none">
+      <table><thead><tr>
+        <th>Region</th><th>Positions</th><th class="num">WC</th><th class="num">G:U</th>
+        <th class="num">Mismatch</th><th class="num">Longest run</th><th class="num">&Delta;G share</th>
+      </tr></thead><tbody>
+      ${a.regions.filter((r) => r.length > 0).map((r) => `
+        <tr>
+          <td>${r.label}${r.key === 'central' && r.wc >= 3 ? ' <span class="pill bad">disfavoured</span>' : ''}</td>
+          <td class="mono">${r.from}&ndash;${r.to}</td>
+          <td class="num">${r.wc}/${r.length}</td>
+          <td class="num">${r.gu || '&ndash;'}</td>
+          <td class="num">${r.mismatch || '&ndash;'}</td>
+          <td class="num">${r.longestRun}</td>
+          <td class="num">${r.dG.toFixed(2)}</td>
+        </tr>`).join('')}
+        <tr><td colspan="6" class="dim">helix initiation, terminal and loop terms</td>
+            <td class="num">${a.helixTerms.toFixed(2)}</td></tr>
+      </tbody></table>
+    </div>
+    ${a.caveats.map((c) => `<div class="note warn small">${esc(c)}</div>`).join('')}
+    <div class="hint">Region definitions and thresholds: seed 2&ndash;8 (Lewis 2005),
+    central 9&ndash;12 disfavoured (Schirle 2014; Nat Commun 2025),
+    3&prime; supplementary 13&ndash;16 (Grimson 2007),
+    contiguous 3&prime; run 11&ndash;23 with 10 nt and 13 nt affinity tiers (Hall &amp; Bartel,
+    <em>NAR</em> 2025).</div>`
 }
 
 /* ---------------------------------------------------------- null */

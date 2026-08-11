@@ -61,6 +61,17 @@ means anything for a codon-optimised therapeutic mRNA. Results come with a
 z-score, an empirical p-value with the (r+1)/(n+1) correction, and
 Benjamini–Hochberg q-values across miRNAs.
 
+**Pairing architecture** — the part most tools skip. Every site is decomposed into
+the regions that matter, computed from the recovered duplex rather than assumed:
+A1 anchor, seed (2–8), central (9–12), 3′ supplementary (13–16), 3′ tail (17+),
+plus the contiguous 3′ run over positions 11–23 with the affinity tiers measured
+by [Hall & Bartel 2025](https://doi.org/10.1093/nar/gkaf1018) — 10 nt for
+6mer-equivalent binding, 13 nt for 7mer-m8-equivalent. Central pairing is
+**flagged, not rewarded**: AGO2's central cleft cannot accommodate it, so it is
+destabilising in a loaded RISC even though a free-duplex ΔG says otherwise.
+Sites are classified as seed-only, seed + 3′-supplementary, compound, 3′-only,
+centered, nucleation-bulge or slicing-like, and you can filter by region.
+
 **Stoichiometry** — affinity does not decide whether an exogenous transcript
 sponges a miRNA; abundance does. The calculator sets your numbers against the
 measured derepression thresholds from Denzler *et al.* (*Mol Cell* 2016):
@@ -151,6 +162,20 @@ should be read: a canonical seed site is present in only **21–39% of real
 AGO-captured interactions**, against 2.6–4.5% of negatives. Roughly 10×
 enrichment, but low sensitivity — **finding a canonical site means something;
 finding none means very little.**
+
+**B6 — architecture beyond the seed.** Adding the region decomposition and the
+contiguous 3′ run to the score gives the best result in the suite:
+
+| ROC AUC | CLASH Hejret2023 | eCLIP Klimentova2022 |
+|---|---|---|
+| Canonical seed class only | 0.612 | 0.677 |
+| Contiguous 3′ run alone | 0.673 | 0.637 |
+| Duplex ΔG alone | 0.818 | 0.714 |
+| **ΔG + architecture** | **0.831** | **0.730** |
+
+3′-driven sites are genuinely rare — a ≥10 nt 3′ run appears in 3.2% of positives
+against 0.6% of negatives — which matches the ~1–1.5% frequency Hall & Bartel
+report. Highly specific, low yield, and MHV says so on the site itself.
 
 ViennaRNA is used *only* as a reference standard in the benchmark. It is not
 bundled, not imported by the tool, and not needed to build or run it.

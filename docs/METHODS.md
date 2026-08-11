@@ -51,6 +51,68 @@ classes; non-canonical classes are only detected at anchors that already carry a
 6mer core, which is a deliberate speed/coverage trade-off and is stated in the
 Methods export.
 
+### Non-canonical discovery
+
+Canonical discovery searches for the reverse complement of miRNA positions 2–7.
+That cannot find a site whose defining property is the *absence* of a canonical
+seed, which is why v1's advertised `centered` class was returned zero times.
+With `nonCanonical` enabled, every anchor position is classified instead, adding:
+
+| Class | Definition | Source |
+|---|---|---|
+| centered | ≥ 11 contiguous WC over positions 4–15, no canonical seed | Shin 2010 |
+| nucleation-bulge | seed pairing interrupted by one bulged target nucleotide | Chi 2012 |
+| 3′-compensatory | imperfect seed rescued by extensive 3′ pairing | Bartel 2009 |
+
+Cost is O(target × miRNA) rather than a substring search, so it is opt-in. The
+null model uses the same setting as the observation; otherwise the comparison
+would be meaningless.
+
+---
+
+## Pairing architecture
+
+Regions, 1-based miRNA positions:
+
+| Region | Positions | Role |
+|---|---|---|
+| A1 anchor | 1 | not base-paired; an A opposite it is read out by the MID pocket |
+| Seed | 2–8 | nucleation, pre-organised as A-form by AGO |
+| Central | 9–12 | **destabilising** — AGO2's central cleft cannot accommodate a continuous helix |
+| 3′ supplementary | 13–16 | improves efficacy when the seed is matched |
+| 3′ tail | 17–end | compensatory arm |
+
+**The contiguous 3′ run** is computed over positions **11–23** with the tiers
+measured by Hall & Bartel (*NAR* 2025;53:gkaf1018):
+
+| Run | Measured affinity |
+|---|---|
+| < 10 nt | not a functional site |
+| 10–12 nt | comparable to a 6mer |
+| ≥ 13 nt | comparable to a 7mer-m8 |
+
+A partial seed of 3–5 nt substantially boosts a 3′ site (compound architecture),
+optimally at an offset of +2 to +4 nt between the paired blocks. Position 9 is
+typically unpaired in these sites.
+
+**Two corrections MHV encodes that a free-duplex energy model gets wrong.**
+Central pairing is *rewarded* by any nearest-neighbour model and *penalised* by
+AGO geometry, so MHV flags it and states that the reported ΔG is an overestimate
+for such sites. And 5′-seed versus 3′-non-seed engagement are mutually exclusive
+conformational states, not additive contributions (*Nat Commun* 2025;16:67186),
+because the miRNA 3′ end must first release from PAZ — so the compound case is
+named rather than summed.
+
+**Two caveats attached to every 3′-driven call.** These sites are rare, about
+1–1.5% of conserved sites (median 0.6% per miRNA), and they associate 10–100×
+more slowly than seed-matched sites, so a thermodynamic score overstates how
+quickly they act.
+
+Energy decomposition assigns each nearest-neighbour stack to the region of its
+5′-most miRNA position; initiation, terminal and loop terms are reported on a
+separate line rather than smeared across regions. A test asserts that the region
+shares plus the helix line reconstruct the reported ΔG.
+
 ---
 
 ## Duplex thermodynamics
