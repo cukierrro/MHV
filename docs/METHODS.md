@@ -247,6 +247,28 @@ correction pushes it upward. The criterion that matters for a significance test
 is validity, and the deviation is in the **conservative** direction — MHV
 under-calls significance rather than inventing it.
 
+### Discrimination against experimental data
+
+Scored against miRBench held-out splits (Sammut *et al.*, *Bioinformatics* 2025;
+Zenodo 14501607, CC-BY-4.0), in which positives are miRNA–target pairs recovered
+as chimeric reads inside Argonaute and negatives are frequency-matched per miRNA:
+
+| ROC AUC | CLASH Hejret2023 | eCLIP Klimentova2022 | eCLIP Manakov2022 |
+|---|---|---|---|
+| MHV v2 duplex ΔG | 0.818 | 0.714 | 0.735 |
+| MHV v2 seed class alone | 0.610 | 0.610 | 0.687 |
+| ViennaRNA RNAduplex (reference) | 0.806 | 0.707 | 0.721 |
+| MHV v1 duplex ΔG | 0.530 | 0.504 | 0.504 |
+
+Canonical seed sites occur in 21–39% of positives against 2.6–4.5% of negatives —
+about tenfold enrichment, but low sensitivity, reproducing the CLASH result that
+most AGO-bound sites are non-canonical. Adding ΔG_open did not improve
+discrimination on these 50 nt windows (0.808 vs 0.818; 0.704 vs 0.714), which is
+reported rather than omitted.
+
+MHV is a mechanistic scorer, not a trained classifier; deep models fitted to these
+datasets score higher and should.
+
 ### Power
 
 With one miRNA's 8mer sites implanted in 1000 nt of random sequence:
