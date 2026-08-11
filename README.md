@@ -131,6 +131,27 @@ sequence: at k = 0 the detection rate is 5.0%, exactly the nominal false-positiv
 rate; power crosses 80% at ~5 sites per kilobase. Stated plainly: **a handful of
 seed matches scattered across a few kilobases is not a detectable signal.**
 
+**B5 — discrimination against experimental data.** 22,000 miRNA–target pairs from
+[miRBench](https://doi.org/10.5281/zenodo.14501607), where positives are pairs
+recovered as **chimeric reads inside Argonaute** — physical evidence, not another
+prediction — and negatives are frequency-matched per miRNA:
+
+| ROC AUC | CLASH Hejret2023 | eCLIP Klimentova2022 | eCLIP Manakov2022 |
+|---|---|---|---|
+| **MHV v2 — duplex ΔG** | **0.818** | **0.714** | **0.735** |
+| MHV v2 — seed class alone | 0.610 | 0.610 | 0.687 |
+| ViennaRNA RNAduplex *(reference)* | 0.806 | 0.707 | 0.721 |
+| **MHV v1 — duplex ΔG** | 0.530 | 0.504 | 0.504 |
+
+**v1 was at chance.** Its energy function carried essentially no information about
+whether an interaction happens; every ranking it produced was ordering noise.
+
+The same benchmark surfaces a limit that constrains how any seed-based tool
+should be read: a canonical seed site is present in only **21–39% of real
+AGO-captured interactions**, against 2.6–4.5% of negatives. Roughly 10×
+enrichment, but low sensitivity — **finding a canonical site means something;
+finding none means very little.**
+
 ViennaRNA is used *only* as a reference standard in the benchmark. It is not
 bundled, not imported by the tool, and not needed to build or run it.
 
