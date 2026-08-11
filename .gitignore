@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.DS_Store
+shots/
+smoke.mjs
+shot3d.mjs
+wtest.mjs
+bench/results/stage1.json
+bench/results/stage2.json
+!dist/index.html

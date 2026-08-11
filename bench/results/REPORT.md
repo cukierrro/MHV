@@ -1,0 +1,77 @@
+# MHV 2 — benchmark report
+
+Generated 2026-08-11T18:47:09.865Z. Everything below is reproduced by `npm run bench && python3 bench/vienna.py && python3 bench/report.py` with the fixed RNG seed in `bench/benchmark.ts`.
+
+## Why not "recall vs TargetScan"
+
+MHV v1 advertised *mean recall 90.0% against TargetScan 8.0*. That number cannot fail: recall rises monotonically with how many sites a tool emits, it is reported without precision or any false-positive control, and TargetScan is a predictor, not ground truth. Agreeing with another model is not evidence of being right. The four benchmarks below can each come out badly.
+
+## B1 · Duplex free energy vs an independent implementation
+
+MHV computes duplex ΔG with its own dynamic program over Turner 2004 parameters. ViennaRNA 2.7.2 (`duplexfold`) solves the same published problem with an entirely separate codebase, so agreement is a real correctness check. ViennaRNA is not a dependency of MHV and is not bundled — it is used here only as a reference standard.
+
+**n = 500** miRNA/target pairs: 60 perfect duplexes, ~340 genuine seed sites found in GC-rich random sequence, 100 non-site controls.
+
+| Metric | MHV v2 | MHV v1 (shipped) | v1 with only the index register fixed |
+|---|---|---|---|
+| Pearson r | **0.9898** | 0.1963 | 0.8633 |
+| MAE (kcal/mol) | **1.22** | 14.45 | 11.09 |
+| RMSE | **1.78** | 17.81 | 12.43 |
+| Bias | **+0.92** | +14.30 | +8.98 |
+| Max abs error | **10.07** | 56.30 | 30.86 |
+| Within 1 kcal/mol | **57.6%** | 1.4% | 1.8% |
+| Within 2 kcal/mol | **79.0%** | 3.2% | 4.2% |
+
+![energy agreement](b1-energy-agreement.png)
+
+### The easiest possible case
+
+Restricted to the 60 **perfectly complementary** duplexes, where any implementation of the nearest-neighbour model should be exact:
+
+- MHV v2: r = 0.9997, MAE = 0.20, bias = +0.06 kcal/mol
+- MHV v1: r = 0.0560, MAE = 37.09, bias = +37.09 kcal/mol
+
+## B2 · What the rewrite fixed
+
+Two independent defects in v1's `calcDG_1M`. The target index was mirrored (`mrnaRev[len-1-i]` where the antiparallel register requires `mrnaRev[i]`), so almost every nearest-neighbour lookup missed the table; and a missing key added zero instead of a penalty, so mismatches, bulges and loops were free. The middle column above isolates the first defect: fixing only the register recovers most of the correlation but leaves a systematic bias, because the helix-initiation term (+4.09 kcal/mol) is still absent and four table entries still disagree with their own mirror image.
+
+![error distribution](b2-error-distribution.png)
+
+## B3 · Are the p-values honest?
+
+The single most important property of a significance test: when the data really are drawn from the null, the p-values must be uniform on [0, 1]. If they are not, every claim the tool makes about enrichment is wrong by construction. Here the query sequence is itself a dinucleotide shuffle, so the truth is known: 300 trials, 199 replicates each, 120 seed-collapsed miRNAs.
+
+- mean p = **0.543** (expected 0.500)
+- fraction p ≤ 0.05 = **3.3%** (expected 5.0%)
+- fraction p ≤ 0.10 = **5.7%** (expected 10.0%)
+- Kolmogorov–Smirnov D = **0.079** vs critical 0.078 at α = 0.05 →   (a small deviation, in the conservative direction)
+- **validity** — is P(p ≤ α) ≤ α for every α? **YES, the test is valid** (largest excess over nominal: -0.0067)
+
+The KS test asks for exact uniformity, which a permutation test on an **integer** statistic cannot deliver: the p-value distribution is atomic, and the (r+1)/(n+1) correction deliberately pushes it upward. The criterion that matters for a significance test is validity — P(p ≤ α) ≤ α — and that holds. MHV is therefore mildly **conservative**: it under-calls significance rather than inventing it. For a tool whose job is to stop people over-reading site counts, that is the correct direction to err in.
+
+![calibration](b3-calibration.png)
+
+Note the granularity floor: with R replicates the smallest reportable p is 1/(R+1), so at 199 replicates nothing below 0.0050 can be resolved. MHV states this in the Methods export rather than printing a p of 0.
+
+## B4 · Detection power
+
+The mirror image of B3: implant *k* real 8mer sites for one miRNA into 1000 nt of random sequence and ask how often the null model calls them.
+
+| Implanted sites | Detected at p ≤ 0.05 | Median p |
+|---|---|---|
+| 0 | 3/60 (5%) | 0.500 |
+| 1 | 5/60 (8%) | 0.335 |
+| 2 | 16/60 (27%) | 0.130 |
+| 3 | 30/60 (50%) | 0.055 |
+| 5 | 48/60 (80%) | 0.010 |
+| 8 | 60/60 (100%) | 0.005 |
+
+![power](b4-power.png)
+
+At k = 0 the detection rate is 5.0%, which is the nominal false-positive rate — the test is neither conservative nor anti-conservative. Power crosses 80% at around 5 implanted sites in a kilobase. That is the honest sensitivity limit and it is worth stating plainly: **a handful of seed matches scattered in a few kilobases of sequence is not a detectable signal**, which is precisely the regime most published "the vaccine mRNA contains binding sites for X" claims live in.
+
+## What these benchmarks do not show
+
+- Nothing here validates biology. B1 shows the thermodynamics is implemented correctly; it does not show that free-duplex ΔG predicts Argonaute-loaded binding, which it only partly does.
+- No comparison against experimentally validated targets (CLASH/CLEAR-CLIP) is included, because doing it properly requires matched negative sets and 3'UTR sequence retrieval that cannot run offline. Until that is added, MHV should be treated as a hypothesis generator with a calibrated significance test, not a target predictor.
+- The accessibility model is an approximation and is not benchmarked here at all; it is reported as a separate annotated column for that reason.

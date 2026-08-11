@@ -1,0 +1,109 @@
+{
+  "B1_mhv2_vs_vienna": {
+    "n": 500,
+    "pearson_r": 0.989830492815782,
+    "spearman_r": 0.9718866715466862,
+    "mae": 1.2158000000000002,
+    "rmse": 1.7808996602840939,
+    "bias": 0.9228399999999999,
+    "max_abs_err": 10.07,
+    "within_1": 57.599999999999994,
+    "within_2": 79.0
+  },
+  "B2_mhv1_vs_vienna": {
+    "n": 500,
+    "pearson_r": 0.1963237851440283,
+    "spearman_r": 0.14363500654002614,
+    "mae": 14.45252,
+    "rmse": 17.81430700308042,
+    "bias": 14.30396,
+    "max_abs_err": 56.3,
+    "within_1": 1.4000000000000001,
+    "within_2": 3.2
+  },
+  "B2_mhv1_register_fixed_vs_vienna": {
+    "n": 500,
+    "pearson_r": 0.8633447875191615,
+    "spearman_r": 0.43002536810147235,
+    "mae": 11.08604,
+    "rmse": 12.430744885162756,
+    "bias": 8.97884,
+    "max_abs_err": 30.86,
+    "within_1": 1.7999999999999998,
+    "within_2": 4.2
+  },
+  "vienna_version": "2.7.2",
+  "B1_perfect_duplexes": {
+    "n": 60,
+    "pearson_r": 0.9996629579368964,
+    "spearman_r": 0.9989441511530981,
+    "mae": 0.20333333333333267,
+    "rmse": 0.2508585258666716,
+    "bias": 0.0590000000000001,
+    "max_abs_err": 0.5599999999999952,
+    "within_1": 100.0,
+    "within_2": 100.0
+  },
+  "B2_perfect_duplexes_v1": {
+    "n": 60,
+    "pearson_r": 0.05604249539469401,
+    "spearman_r": 0.12453459294248406,
+    "mae": 37.08833333333333,
+    "rmse": 38.06304537649784,
+    "bias": 37.08833333333333,
+    "max_abs_err": 56.3,
+    "within_1": 0.0,
+    "within_2": 0.0
+  },
+  "B3_calibration": {
+    "valid_conservative": true,
+    "max_excess_over_nominal": -0.006666666666666666,
+    "direction": "conservative",
+    "trials": 300,
+    "replicates_per_trial": 199,
+    "mean_p": 0.5429499999999999,
+    "frac_p_le_0.05": 0.03333333333333333,
+    "frac_p_le_0.10": 0.056666666666666664,
+    "ks_statistic": 0.0788777219430486,
+    "ks_critical_0.05": 0.07840416655595117,
+    "uniform": false
+  },
+  "B4_power": [
+    {
+      "implanted": 0,
+      "detected": 3,
+      "trials": 60,
+      "medianP": 0.5
+    },
+    {
+      "implanted": 1,
+      "detected": 5,
+      "trials": 60,
+      "medianP": 0.335
+    },
+    {
+      "implanted": 2,
+      "detected": 16,
+      "trials": 60,
+      "medianP": 0.13
+    },
+    {
+      "implanted": 3,
+      "detected": 30,
+      "trials": 60,
+      "medianP": 0.055
+    },
+    {
+      "implanted": 5,
+      "detected": 48,
+      "trials": 60,
+      "medianP": 0.01
+    },
+    {
+      "implanted": 8,
+      "detected": 60,
+      "trials": 60,
+      "medianP": 0.005
+    }
+  ]
+}
