@@ -1,0 +1,104 @@
+{
+  "Hejret2023_CLASH": {
+    "n": 965,
+    "nPositive": 495,
+    "seconds": 5,
+    "auc": {
+      "seedClass": 0.5957919621749409,
+      "dG": 0.8177133032452182,
+      "dGtotal": 0.8079368149580916,
+      "siteCount": 0.6030045132172792,
+      "mhv1_dG": 0.5301762303889963
+    },
+    "seedPresence": {
+      "positivesWithCanonicalSite": 0.21414141414141413,
+      "negativesWithCanonicalSite": 0.02553191489361702,
+      "positivesWith7merPlus": 0.1696969696969697,
+      "negativesWith7merPlus": 0.02127659574468085
+    },
+    "meanDG": {
+      "positive": -18.843939393939397,
+      "negative": -11.846829787234036
+    },
+    "auc_recomputed": {
+      "MHV v2 \u0394G": 0.8176961100365355,
+      "MHV v2 seed class": 0.6102729421878359,
+      "MHV v1 \u0394G": 0.52963249516441,
+      "ViennaRNA RNAduplex \u0394G": 0.8059875349237053
+    },
+    "average_precision": {
+      "MHV v2 \u0394G": 0.8290793689156397,
+      "MHV v2 seed class": 0.6714353381318712,
+      "MHV v1 \u0394G": 0.5454845950155721,
+      "ViennaRNA RNAduplex \u0394G": 0.8239391345616818
+    }
+  },
+  "Klimentova2022_eCLIP": {
+    "n": 954,
+    "nPositive": 477,
+    "seconds": 5.3,
+    "auc": {
+      "seedClass": 0.6633396182464653,
+      "dG": 0.7141441310777967,
+      "dGtotal": 0.7043585652817883,
+      "siteCount": 0.6669391594038562,
+      "mhv1_dG": 0.5035929485911685
+    },
+    "seedPresence": {
+      "positivesWithCanonicalSite": 0.3668763102725367,
+      "negativesWithCanonicalSite": 0.041928721174004195,
+      "positivesWith7merPlus": 0.3270440251572327,
+      "negativesWith7merPlus": 0.031446540880503145
+    },
+    "meanDG": {
+      "positive": -14.450167714884705,
+      "negative": -9.850545073375258
+    },
+    "auc_recomputed": {
+      "MHV v2 \u0394G": 0.7141639087764637,
+      "MHV v2 seed class": 0.6100409178610199,
+      "MHV v1 \u0394G": 0.5038918115932475,
+      "ViennaRNA RNAduplex \u0394G": 0.7070395422122016
+    },
+    "average_precision": {
+      "MHV v2 \u0394G": 0.761177388071125,
+      "MHV v2 seed class": 0.6824166942676426,
+      "MHV v1 \u0394G": 0.5118477034866968,
+      "ViennaRNA RNAduplex \u0394G": 0.7462586406623846
+    }
+  },
+  "Manakov2022_eCLIP": {
+    "n": 20054,
+    "nPositive": 10027,
+    "seconds": 96.4,
+    "auc": {
+      "seedClass": 0.6766542940025828,
+      "dG": 0.7347180066697149,
+      "dGtotal": null,
+      "siteCount": 0.6820404693902706,
+      "mhv1_dG": 0.504409292675807
+    },
+    "seedPresence": {
+      "positivesWithCanonicalSite": 0.3927396030717064,
+      "negativesWithCanonicalSite": 0.044878827166650044,
+      "positivesWith7merPlus": 0.33389847411987633,
+      "negativesWith7merPlus": 0.03271167846813603
+    },
+    "meanDG": {
+      "positive": -13.439703799740704,
+      "negative": -9.529293906452565
+    },
+    "auc_recomputed": {
+      "MHV v2 \u0394G": 0.7347175391974728,
+      "MHV v2 seed class": 0.6871656361274245,
+      "MHV v1 \u0394G": 0.5035400031762252,
+      "ViennaRNA RNAduplex \u0394G": 0.7206570483490328
+    },
+    "average_precision": {
+      "MHV v2 \u0394G": 0.742237425937774,
+      "MHV v2 seed class": 0.7412108435671866,
+      "MHV v1 \u0394G": 0.5093370224321528,
+      "ViennaRNA RNAduplex \u0394G": 0.7240605206391786
+    }
+  }
+}

@@ -8,3 +8,7 @@ wtest.mjs
 bench/results/stage1.json
 bench/results/stage2.json
 !dist/index.html
+bench/data/*.tsv.gz
+bench/results/b5-Hejret2023_CLASH.json
+bench/results/b5-Klimentova2022_eCLIP.json
+bench/results/b5-Manakov2022_eCLIP.json

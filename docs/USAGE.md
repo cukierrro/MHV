@@ -212,6 +212,13 @@ per-miRNA table with BH-corrected q-values.
 | p ≤ 0.05, q > 0.1 for every miRNA | the aggregate is elevated, but no individual miRNA survives correction |
 | q ≤ 0.1 for specific miRNAs | those are worth an experiment |
 
+**A canonical site is specific but insensitive.** Benchmarked against 22,000
+experimentally captured AGO interactions, a canonical seed site appears in only
+21–39% of real interactions versus 2.6–4.5% of matched negatives. So finding one
+carries real weight — roughly tenfold enrichment — but **finding none is weak
+evidence of absence**, because most genuine AGO-bound sites are non-canonical.
+Never argue from the absence of canonical sites.
+
 **Watch the q column, not the p column.** With 1,200 distinct seeds you expect 60
 p-values below 0.05 by chance. In the built-in example, miR-15a-5p has p = 0.045
 and q = 0.627 — that is a null result, and the tool shows both numbers side by
