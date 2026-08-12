@@ -1,0 +1,9 @@
+architecture_class,CLASH_positives,CLASH_negatives,Klimentova_positives,Klimentova_negatives
+marginal,285,432,261,437
+seed + 3′-supplementary,96,12,130,20
+seed-only,89,22,74,16
+centered,11,3,5,2
+compound (partial seed + 3′),6,0,1,1
+3′-only,4,0,4,1
+3′-compensatory,2,1,1,0
+extensive (slicing-like),2,0,1,0

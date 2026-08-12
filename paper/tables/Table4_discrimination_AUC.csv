@@ -1,0 +1,8 @@
+measure,CLASH_Hejret2023,eCLIP_Klimentova2022,eCLIP_Manakov2022
+MHV_2_duplex_dG,0.818,0.714,0.735
+MHV_2_seed_class,0.61,0.61,0.687
+ViennaRNA_RNAduplex,0.806,0.707,0.721
+MHV_1.0_duplex_dG,0.53,0.504,0.504
+canonical_site_in_positives_pct,21.4,36.7,39.3
+canonical_site_in_negatives_pct,2.6,4.2,4.5
+n_pairs,965,954,20054

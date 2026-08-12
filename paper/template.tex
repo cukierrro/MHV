@@ -1,0 +1,39 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont[Scale=0.85]{DejaVu Sans Mono}
+\usepackage[a4paper,top=24mm,bottom=24mm,left=27mm,right=27mm]{geometry}
+\usepackage{booktabs,longtable,array,multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage{amsmath}
+\usepackage{calc}
+\setlist{noitemsep,topsep=2pt,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false,skip=4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily miRNA Hybrid Viewer 2}
+\fancyhead[R]{\footnotesize\sffamily Kukier and de Norimont, preprint v1.0}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\normalfont\large\bfseries\sffamily}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\sffamily}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
+\onehalfspacing
+\setcounter{secnumdepth}{0}
+\makeatletter\def\fps@figure{H}\def\fps@table{H}\makeatother
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{ragged2e}
+\begin{document}
+$body$
+\end{document}

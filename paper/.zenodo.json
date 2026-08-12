@@ -1,0 +1,30 @@
+{
+  "title": "miRNA Hybrid Viewer 2: pairing architecture, calibrated null models and stoichiometric context for miRNA-mRNA interaction analysis in a single offline HTML file",
+  "description": "<p>Preprint describing miRNA Hybrid Viewer 2 (MHV 2), a browser-based application for miRNA-mRNA interaction analysis that runs from a single self-contained HTML file with no installation, server or network access.</p><p>MHV 2 combines a dynamic-programming intermolecular duplex model over Turner 2004 nearest-neighbour parameters, decomposition of every site into pairing regions of the miRNA including the contiguous three prime run evaluated against recently measured affinity thresholds, three null models with statistically validated empirical p values, and a competing endogenous RNA module reported against published derepression thresholds.</p><p>The duplex model reproduces both worked examples published in the Nearest Neighbor Database to two decimal places and agrees with an independent implementation with Pearson r = 0.990 and a mean absolute error of 1.22 kcal/mol across 500 pairs. Benchmarking against 21,973 miRNA-target pairs recovered as chimeric reads inside Argonaute gave receiver operating characteristic areas under the curve of 0.714 to 0.818 for duplex free energy alone, rising to 0.730 and 0.831 when pairing architecture was combined with free energy. A canonical seed site was present in only 21.4 to 39.3 per cent of experimentally captured interactions against 2.6 to 4.5 per cent of frequency-matched negatives.</p><p>The deposit also documents and quantifies a defect in version 1.0 of the software that rendered its reported free energies uninformative, with an area under the curve of 0.504 to 0.530 against experimentally captured interactions.</p><p>Contents: main manuscript, supplementary information, figures at 300 dpi, benchmark result tables in CSV, and the built application.</p>",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-08-12",
+  "language": "eng",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "version": "2.1.0",
+  "creators": [
+    { "name": "Kukier, Piotr", "affiliation": "Institute for Fundamentals / PRAMA", "orcid": "0009-0005-0316-4507" },
+    { "name": "de Norimont, Martin", "affiliation": "Institute for Fundamentals / PRAMA", "orcid": "0009-0007-6906-8205" }
+  ],
+  "keywords": [
+    "microRNA", "miRNA target prediction", "RNA thermodynamics",
+    "Turner nearest-neighbour model", "pairing architecture", "three prime pairing",
+    "null model", "permutation test", "competing endogenous RNA", "Argonaute",
+    "CLASH", "chimeric eCLIP", "reproducible software", "bioinformatics"
+  ],
+  "related_identifiers": [
+    { "identifier": "https://github.com/cukierrro/MHV", "relation": "isSupplementTo", "resource_type": "software", "scheme": "url" },
+    { "identifier": "10.5281/zenodo.14501607", "relation": "references", "resource_type": "dataset", "scheme": "doi" },
+    { "identifier": "10.1093/bioinformatics/btaf233", "relation": "references", "resource_type": "publication-article", "scheme": "doi" },
+    { "identifier": "10.1093/nar/gkaf1018", "relation": "references", "resource_type": "publication-article", "scheme": "doi" },
+    { "identifier": "10.1093/nar/gky1141", "relation": "references", "resource_type": "publication-article", "scheme": "doi" }
+  ],
+  "communities": [],
+  "notes": "All numerical results are reproducible from the benchmark scripts in the accompanying repository at version 2.1.0, using the random seed fixed in bench/benchmark.ts. Benchmark datasets are third-party resources under CC BY 4.0 and are not redistributed here; they are retrieved by bench/data/fetch.sh."
+}

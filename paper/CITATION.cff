@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: miRNA Hybrid Viewer 2
+message: If you use this software or the accompanying preprint, please cite them as below.
+type: software
+version: 2.1.0
+date-released: 2026-08-12
+license: MIT
+repository-code: https://github.com/cukierrro/MHV
+url: https://cukierrro.github.io/MHV/
+abstract: >-
+  A browser-based application for miRNA-mRNA interaction analysis that runs from a
+  single self-contained HTML file with no installation, server or network access.
+  Provides seed classification, non-canonical site discovery, pairing architecture
+  with region-resolved energy decomposition, Turner 2004 duplex thermodynamics,
+  calibrated null models including synonymous recoding, and competing endogenous RNA
+  stoichiometry evaluated against published derepression thresholds.
+authors:
+  - family-names: Kukier
+    given-names: Piotr
+    affiliation: Institute for Fundamentals / PRAMA
+    orcid: https://orcid.org/0009-0005-0316-4507
+  - family-names: de Norimont
+    given-names: Martin
+    affiliation: Institute for Fundamentals / PRAMA
+    orcid: https://orcid.org/0009-0007-6906-8205
+keywords:
+  - microRNA
+  - miRNA target prediction
+  - RNA thermodynamics
+  - pairing architecture
+  - null model
+  - competing endogenous RNA
+  - Argonaute
+  - reproducible software

@@ -1,0 +1,8 @@
+score,CLASH_Hejret2023,eCLIP_Klimentova2022
+canonical_seed_class_only,0.612,0.677
+canonical_and_non_canonical,0.626,0.682
+three_prime_run_alone,0.673,0.637
+duplex_dG_alone,0.818,0.714
+duplex_dG_plus_architecture,0.831,0.73
+three_prime_run_ge10nt_positives_pct,3.23,2.73
+three_prime_run_ge10nt_negatives_pct,0.64,0.42
