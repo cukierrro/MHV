@@ -1,0 +1,9 @@
+metric,MHV_2.1.0,MHV_1.0_released,MHV_1.0_register_corrected
+pearson_r,0.9898,0.1963,0.8633
+mean_absolute_error_kcal_per_mol,1.2158,14.4525,11.086
+rmse_kcal_per_mol,1.7809,17.8143,12.4307
+bias_kcal_per_mol,0.9228,14.304,8.9788
+within_1_kcal_per_mol_pct,57.6,1.4,1.8
+within_2_kcal_per_mol_pct,79.0,3.2,4.2
+pearson_r_perfect_subset,0.9997,0.056,NA
+mae_perfect_subset,0.2033,37.0883,NA

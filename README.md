@@ -283,11 +283,22 @@ without a network connection; v2 does not load anything.
 
 ---
 
+## Preprint
+
+The manuscript describing this software, its validation suite and the benchmark
+results summarised above is in [`paper/`](paper/), together with supplementary
+information, figures at 300 dpi, benchmark tables in CSV and the Zenodo deposit
+metadata.
+
+- [`paper/MHV2_preprint.pdf`](paper/MHV2_preprint.pdf)
+- [`paper/MHV2_supplementary.pdf`](paper/MHV2_supplementary.pdf)
+
 ## Citation
 
-> Kukier P, de Norimont M. miRNA Hybrid Viewer 2: seed, thermodynamic and
-> null-model analysis of miRNA–mRNA interactions in a single offline HTML file.
-> 2026. https://github.com/cukierrro/MHV
+> Kukier P, de Norimont M. miRNA Hybrid Viewer 2: pairing architecture, calibrated
+> null models and stoichiometric context for miRNA-mRNA interaction analysis in a
+> single offline HTML file. Preprint. 2026.
+> https://github.com/cukierrro/MHV
 
 ---
 
